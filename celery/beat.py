@@ -3,6 +3,7 @@
 import copy
 import dbm
 import errno
+import gc
 import heapq
 import os
 import shelve
@@ -1137,6 +1138,7 @@ else:
 
         def run(self):
             reset_signals(full=False)
+            gc.collect()
             platforms.close_open_fds([
                 sys.__stdin__, sys.__stdout__, sys.__stderr__,
             ] + list(iter_open_logger_fds()))

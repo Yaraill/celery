@@ -2141,6 +2141,21 @@ class test_EmbeddedService:
         s = beat.EmbeddedService(self.app, thread=True, remote_control=True)
         assert s.service.remote_control is True
 
+    def test_process_run_collects_garbage_before_closing_fds(self):
+        if beat._Process is None:
+            pytest.skip('multiprocessing is not available')
+        order = []
+        s = beat.EmbeddedService(self.app)
+        s.service = MockService()
+        with patch('celery.beat.reset_signals'), \
+                patch('celery.beat.gc.collect',
+                      side_effect=lambda: order.append('gc')), \
+                patch('celery.beat.platforms.close_open_fds',
+                      side_effect=lambda fds: order.append('close_open_fds')):
+            s.run()
+        assert order == ['gc', 'close_open_fds']
+        assert s.service.started
+
 
 class test_schedule:
 

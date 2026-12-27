@@ -266,12 +266,18 @@ class Worker(WorkController):
         if not self.task_events:
             events = 'OFF (enable -E to monitor tasks in this worker)'
 
+        conn = self.app.connection()
+        try:
+            conninfo = conn.as_uri()
+        finally:
+            conn.release()
+
         banner = BANNER.format(
             app=appr,
             hostname=safe_str(self.hostname),
             timestamp=datetime.now().replace(microsecond=0),
             version=VERSION_BANNER,
-            conninfo=self.app.connection().as_uri(),
+            conninfo=conninfo,
             results=self.app.backend.as_uri(),
             concurrency=concurrency,
             platform=safe_str(_platform.platform()),

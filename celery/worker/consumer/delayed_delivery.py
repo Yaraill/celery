@@ -61,7 +61,11 @@ class DelayedDelivery(bootsteps.StartStopStep):
         Returns:
             bool: True if quorum queues are detected, False otherwise
         """
-        return detect_quorum_queues(c.app, c.app.connection_for_write().transport.driver_type)[0]
+        conn = c.app.connection_for_write()
+        try:
+            return detect_quorum_queues(c.app, conn.transport.driver_type)[0]
+        finally:
+            conn.release()
 
     def start(self, c: Consumer) -> None:
         """Initialize delayed delivery for all broker URLs.
